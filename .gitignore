@@ -1,4 +1,4 @@
-# derived road graph — rebuild with agents/build_selangor_graph.py
+# derived road graph: rebuild with agents/build_selangor_graph.py
 *.pkl
 # source extracts
 *.gpkg

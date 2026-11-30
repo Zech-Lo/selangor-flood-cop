@@ -1,5 +1,5 @@
 """
-build_selangor_graph.py — one-time builder for the real Selangor road graph.
+build_selangor_graph.py: one-time builder for the real Selangor road graph.
 
 Reads the HOTOSM Malaysia roads GeoPackage, filters to Selangor's drivable
 roads, builds a routable networkx graph (nodes = road-segment endpoints, edge

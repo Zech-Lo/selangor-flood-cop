@@ -21,7 +21,7 @@ def show_ranking(profile):
 
 def main():
     print("=" * 66)
-    print("RISK AGENT — UNDRR composite on real Selangor data")
+    print("RISK AGENT: UNDRR composite on real Selangor data")
     print("  terrain   :", SOURCES["terrain"])
     print("  population:", SOURCES["population"])
     print("=" * 66)
@@ -30,7 +30,7 @@ def main():
 
     # ---- RO4, for free: does the ordering flip across profiles? ------------
     print("\n" + "=" * 66)
-    print("RO4 SENSITIVITY — top-ranked district under each weighting profile")
+    print("RO4 SENSITIVITY: top-ranked district under each weighting profile")
     print("=" * 66)
     for p, sc in rankings.items():
         print(f"  {p:13s} -> #1 is {sc[0].district}  (risk {sc[0].risk:.3f})")
@@ -41,7 +41,7 @@ def main():
 
     # ---- Resource agent under scarcity ------------------------------------
     print("\n" + "=" * 66)
-    print("RESOURCE AGENT — allocation under a scarce fleet")
+    print("RESOURCE AGENT: allocation under a scarce fleet")
     print("=" * 66)
     ranked = rankings["utilitarian"]
     # integer demand per active zone (illustrative: scale by exposure)

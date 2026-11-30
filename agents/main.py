@@ -86,10 +86,10 @@ def run(scenario, profile="utilitarian", fleet=None, per_unit=120):
     affected = {k: v for k, v in scenario.items() if k in DISTRICTS}
     features = {k: DISTRICTS[k] for k in affected}
 
-    # 1) RISK — real RiskAgent scores + ranks the affected districts.
+    # 1) RISK: real RiskAgent scores + ranks the affected districts.
     scores = RiskAgent(features, profile=profile).score()
 
-    # 2) PROPOSE — each district's worker computes a proposal (priority + route).
+    # 2) PROPOSE: each district's worker computes a proposal (priority + route).
     demand = {name: units_needed(ppl, per_unit) for name, ppl in affected.items()}
     proposals = [
         Proposal(zone=_Zone(s.district), priority=s.priority,
@@ -97,7 +97,7 @@ def run(scenario, profile="utilitarian", fleet=None, per_unit=120):
         for s in scores
     ]
 
-    # 3) ORCHESTRATE — real Orchestrator is the sole writer; it calls the real
+    # 3) ORCHESTRATE: real Orchestrator is the sole writer; it calls the real
     #    ResourceAgent internally, enforces the equity floor, escalates shortfalls.
     total_demand = sum(demand.values())
     K = fleet if fleet is not None else max(1, total_demand // 2)  # default: ~2x oversubscribed
@@ -116,7 +116,7 @@ def show(scenario, profile, scores, demand, K, result):
     total_people = sum(scenario.get(s.district, 0) for s in scores)
     total_demand = sum(demand.values())
     print("=" * 70)
-    print("SELANGOR FLOOD RESPONSE — end-to-end agent pipeline")
+    print("SELANGOR FLOOD RESPONSE: end-to-end agent pipeline")
     print(f"  terrain:    {SOURCES['terrain']}")
     print(f"  population: {SOURCES['population']}")
     print(f"  ethical profile: {profile}  "

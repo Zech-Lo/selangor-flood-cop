@@ -1,5 +1,5 @@
 import os
-# OS-level thread locks (Apple Silicon) — must precede scientific imports.
+# OS-level thread locks (Apple Silicon): must precede scientific imports.
 for _v in ("VECLIB_MAXIMUM_THREADS", "OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS",
            "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS"):
     os.environ[_v] = "1"
@@ -28,7 +28,7 @@ from resource_agent import ResourceAgent
 _DNAMES = list(DISTRICTS.keys())
 
 # ==========================================
-# CONFIG  — raise RUNS_PER_POINT for tighter means; sweep is the heavy part.
+# CONFIG: raise RUNS_PER_POINT for tighter means; sweep is the heavy part.
 # ==========================================
 ZONE_GRID       = [5, 10, 20, 35, 50, 75, 100, 150, 200, 300]
 # measured reps PER zone count. Heavy tail (>=150 zones) costs minutes/run,

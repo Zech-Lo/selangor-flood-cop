@@ -1,5 +1,5 @@
 """
-Resource Agent — constrained multi-unit allocation under scarcity.
+Resource Agent: constrained multi-unit allocation under scarcity.
 
 Replaces the Phase-1 constant-time stub. The problem, stated properly:
 
@@ -34,7 +34,7 @@ min-cost allocation. We provide two solvers:
 
 Units are GENERIC and REUSABLE over time: this agent solves the allocation for
 ONE planning cycle. Temporal reuse (a unit serving several zones in sequence) is
-handled by the orchestrator re-invoking the agent as units free up — exactly the
+handled by the orchestrator re-invoking the agent as units free up. This is exactly the
 per-cycle reconciliation the COP prototype demonstrates.
 
 The agent MAY propose an allocation and MAY flag unmet demand for escalation.
@@ -65,7 +65,7 @@ class ResourceAgent:
     Parameters
     ----------
     fleet_size   : K, the finite pool of units for this cycle. Configurable,
-                   not hardcoded — scarcity is the point, so K is expected to be
+                   not hardcoded. Scarcity is the point, so K is expected to be
                    smaller than total demand at peak.
     equity_floor : f, minimum units guaranteed to each active zone before any
                    zone is filled past f. Default 1: no active zone starved to 0
@@ -84,7 +84,7 @@ class ResourceAgent:
         alloc = {z: 0 for z in order}
         pool = self.fleet_size
 
-        # pass 1 — equity floor: reserve f (or the demand, if smaller) per zone,
+        # pass 1, equity floor: reserve f (or the demand, if smaller) per zone,
         # in priority order, so the worst-off are never skipped entirely.
         for z in order:
             if pool <= 0:
@@ -93,7 +93,7 @@ class ResourceAgent:
             alloc[z] += give
             pool -= give
 
-        # pass 2 — fill remaining demand worst-first until the pool is exhausted.
+        # pass 2: fill remaining demand worst-first until the pool is exhausted.
         for z in order:
             if pool <= 0:
                 break

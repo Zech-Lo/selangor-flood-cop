@@ -3,13 +3,13 @@ District reference data for the Selangor flood-response MAS.
 
 Two independent, sourced inputs per district:
 
-  * TERRAIN  — extracted from open remote sensing (Copernicus GLO-30 DEM +
+  * TERRAIN: extracted from open remote sensing (Copernicus GLO-30 DEM +
     MERIT Hydro + ESA WorldCover) in the Phase-2 terrain pipeline.
       hand_m : Height Above Nearest Drainage, 25th-percentile, metres.
                Low  -> water reaches the ground quickly (more susceptible).
       imperv : impervious-surface fraction (0-1). High -> fast runoff.
 
-  * POPULATION — Department of Statistics Malaysia (DOSM), 2020 census,
+  * POPULATION: Department of Statistics Malaysia (DOSM), 2020 census,
     district totals. Used for the EXPOSURE term. GAUL spellings
     'Ulu Langat' / 'Ulu Selangor' normalised to 'Hulu ...' to match terrain.
 

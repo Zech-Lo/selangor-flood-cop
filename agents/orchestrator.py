@@ -1,5 +1,5 @@
 """
-Orchestrator — the Planning Agent as a reusable component.
+Orchestrator: the Planning Agent as a reusable component.
 
 This is the single artefact the architecture chapter refers to. Until now the
 orchestration logic lived inline, duplicated inside each experiment. Extracting
@@ -24,8 +24,8 @@ DESIGN INVARIANTS (these are what the coherence experiment proves):
 
   * COMMIT LATENCY IS PAID IN TIME. A broker/network round-trip (commit_latency_s)
     is charged per commit. The orchestrator pays it in makespan; it never lets it
-    corrupt the ledger. (The contrast — independent agents paying it in
-    correctness — is the RO2 finding, and lives in the experiment, not here.)
+    corrupt the ledger. (The contrast, independent agents paying it in
+    correctness, is the RO2 finding, and lives in the experiment, not here.)
 
 The orchestrator MAY commit and escalate. It MAY NOT dispatch autonomously: in
 the deployed system commit() produces a plan the human commander authorises

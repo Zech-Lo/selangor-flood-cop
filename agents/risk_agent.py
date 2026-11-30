@@ -1,5 +1,5 @@
 """
-Risk Agent — UNDRR disaster-risk composite.
+Risk Agent: UNDRR disaster-risk composite.
 
 Replaces the Phase-1 constant-time stub with the standard formulation used by
 the UN Office for Disaster Risk Reduction:
@@ -9,7 +9,7 @@ the UN Office for Disaster Risk Reduction:
 Each term is normalised to [0, 1] so the product is comparable across
 districts, then combined under a WEIGHTING PROFILE that is supplied at call
 time (not hardcoded). The profile is a policy choice, not an engineering
-constant — exposing it as a parameter is what makes the RO4 equity experiment
+constant. Exposing it as a parameter is what makes the RO4 equity experiment
 a one-line re-run rather than a rewrite.
 
   HAZARD        Probability the district floods now. In the deployed system this
@@ -29,7 +29,7 @@ a one-line re-run rather than a rewrite.
                 (fast runoff) => high vulnerability. This term is fully
                 measured from open remote sensing.
 
-The agent MAY score and rank. It MAY NOT dispatch — final authority rests with
+The agent MAY score and rank. It MAY NOT dispatch. Final authority rests with
 the human commander via the orchestrator (NSC Directive No. 20).
 """
 

@@ -1,5 +1,5 @@
 """
-Routing Agent — A* over the REAL Selangor road network.
+Routing Agent: A* over the REAL Selangor road network.
 
 Replaces the synthetic 1M-node grid with the actual OpenStreetMap road graph
 for Selangor, extracted from the HOTOSM Malaysia roads GeoPackage
@@ -7,13 +7,13 @@ for Selangor, extracted from the HOTOSM Malaysia roads GeoPackage
 build_selangor_graph.py and cached as selangor_graph.pkl.
 
 KEY PROPERTY (why this validates the RO3 result rather than overturning it):
-the real drivable network has ~1,101,000 nodes — almost exactly the size of the
+the real drivable network has ~1,101,000 nodes, almost exactly the size of the
 1,000,000-node synthetic grid the scaling experiment used. A* costs ~1 second
 per route on it, the same order of magnitude as on the synthetic grid. So the
 latency scaling result transfers directly to real geography: the synthetic grid
 was the right size all along; this just makes the map real.
 
-A* is chosen because its heuristic — great-circle (haversine) distance — is
+A* is chosen because its heuristic, great-circle (haversine) distance, is
 ADMISSIBLE (it never overestimates the true road distance between two points),
 which guarantees A* returns the shortest path while expanding far fewer nodes
 than Dijkstra.
@@ -65,7 +65,7 @@ def load_graph(path=_GRAPH_PATH):
 
 
 def nearest_node(lonlat, step=25):
-    """Nearest graph node to a (lon,lat). Subsampled scan — fine for demo scale."""
+    """Nearest graph node to a (lon,lat). Subsampled scan, fine for demo scale."""
     load_graph()
     best, bd = None, float("inf")
     for n in _NODES[::step]:
@@ -110,4 +110,4 @@ if __name__ == "__main__":
     path, dist = route_between_districts("Klang", "Petaling")
     print(f"Klang -> Petaling: {dist/1000:.1f} km over {len(path)} nodes "
           f"in {(time.time()-t0)*1000:.0f} ms")
-    print("routing agent OK — real roads, real distances.")
+    print("routing agent OK: real roads, real distances.")
