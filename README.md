@@ -87,7 +87,7 @@ Note that `mas_scaling_sweep_v2.py` deliberately benchmarks against a synthetic 
 a Manhattan heuristic, not the OSM graph. The lattice gives a controllable node count for the scaling
 sweep; per-route cost is comparable (821 ms synthetic, 1,019 ms real), so the speed-up ratios transfer.
 
-## Scope, stated plainly
+## Scope and limitations
 
 - **The console simulates the orchestrator; it does not call it.** `index.html` is a faithful
   implementation of the arbitration rules, the autonomy ladder and the Little's-Law wait accounting,
