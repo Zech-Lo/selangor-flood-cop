@@ -1,6 +1,8 @@
 # A Multi-Agent AI System for Flood Disaster Response in Selangor
 
-**Live operator console → [zech-lo.github.io/selangor-flood-cop](https://zech-lo.github.io/selangor-flood-cop/)**
+**[▶ Open the live operator console](https://zech-lo.github.io/selangor-flood-cop/)** (runs in the browser, no install)
+
+[![The operator console during a rainfall surge: district map with boats in transit, severity-ranked triage list and audit trail](docs/console.png)](https://zech-lo.github.io/selangor-flood-cop/)
 
 MSc Applied Computing capstone (AI and Data Science dual specialisation), Taylor's University,
 Malaysia. Zechariah Lo Jie, 2026.
@@ -20,12 +22,12 @@ and what does it cost?
 
 | | Result | What it means |
 |---|---|---|
-| **RO3 — latency** | **6.32×** speed-up at 300 concurrent zones (3.07× at 50) | Under a 60 s replanning deadline the sequential baseline saturates near 70 zones; the orchestrated system sustains 300. The advantage appears only beyond a crossover of ~8 zones. |
-| **RO2 — coherence** | **0** phantom dispatches, **0** priority inversions | Under every latency and contention condition tested, against ~19 phantom dispatches for independent agents and up to 7 inversions for the sequential baseline. |
-| **RO4 — equity** | **3.8×** worst-to-median district wait | Arbitration does not equalise waiting under an oversubscribed fleet. It makes the inequality visible rather than silent. |
-| **RO1 — prediction** | **Negative result** | District-level reanalysis data cannot localise flooding in Selangor. Daily rainfall correlates at 0.664 between districts and 0.708 between towns — the grid is coarser than the phenomenon. |
+| **Latency** | **6.32×** speed-up at 300 concurrent zones (3.07× at 50) | Under a 60 s replanning deadline the sequential baseline saturates near 70 zones; the orchestrated system sustains 300. The advantage appears only beyond a crossover of ~8 zones. |
+| **Coherence** | **0** phantom dispatches, **0** priority inversions | Under every latency and contention condition tested, against ~19 phantom dispatches for independent agents and up to 7 inversions for the sequential baseline. |
+| **Equity** | **3.8×** worst-to-median district wait | Arbitration does not equalise waiting under an oversubscribed fleet. It makes the inequality visible rather than silent. |
+| **Prediction** | **Negative result** | District-level reanalysis data cannot localise flooding in Selangor. Daily rainfall correlates at 0.664 between districts and 0.708 between towns, because the grid is coarser than the phenomenon. |
 
-RO1's negative finding is the reason the prediction layer is specified but not wired into dispatch:
+The negative prediction finding is the reason the prediction layer is specified but not wired into dispatch:
 hazard is held at a uniform prior rather than driven by a model that cannot discriminate.
 
 ## Layout
@@ -39,28 +41,34 @@ agents/
   resource_agent.py         min-cost transportation allocation under fleet constraint
   district_data.py          the nine districts, terrain and population baselines
   build_selangor_graph.py   reproducible road-graph builder (GeoPackage → networkx)
-  mas_scaling_sweep_v2.py   RO3 benchmark: parallel MAS vs sequential monolith
-  ro2_coherence_v3.py       RO2 experiment: phantom dispatches and priority inversions
+  mas_scaling_sweep_v2.py   latency benchmark: parallel MAS vs sequential monolith
+  ro2_coherence_v3.py       coherence experiment: phantom dispatches and priority inversions
   demo.py                   short scripted scenario for presentation
 index.html                  the Common Operational Picture console (self-contained)
 ```
 
 ## Running it
 
+Needs Python 3.10 or newer (tested on 3.13). Install the dependencies from `requirements.txt`,
+ideally inside a virtual environment:
+
 ```bash
-python -m pip install networkx numpy pandas matplotlib pyogrio
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
 cd agents
 python main.py                                  # full pipeline, synthetic straight-line routes
 python main.py --profile prioritarian           # switch the ethical weighting
-python main.py --fleet 6 --demand 24            # oversubscribe the fleet, watch the equity floor bind
+python main.py --fleet 6                        # oversubscribe the fleet, watch the equity floor bind
+python main.py --demand Petaling=900,Klang=600   # custom scenario: people needing rescue per district
 python main.py --real-routes                    # A* over the real OSM graph (needs the graph, below)
 ```
 
 Reproducing the experiments:
 
 ```bash
-python mas_scaling_sweep_v2.py                  # RO3 — writes the scaling curve
-python ro2_coherence_v3.py                      # RO2 — writes coherence results as CSV
+python mas_scaling_sweep_v2.py                  # latency: writes the scaling curve
+python ro2_coherence_v3.py                      # coherence: writes results as CSV
 ```
 
 ### The road graph
@@ -73,7 +81,7 @@ derived data. Rebuild it:
 2. Unzip it, then `python build_selangor_graph.py path/to/roads.gpkg`
 
 The builder filters to drivable classes, clips to Selangor, builds a weighted networkx graph and keeps
-the largest connected component — 1,039,685 nodes. Expect roughly 36 s to load and ~1 s per A* query.
+the largest connected component: 1,039,685 nodes. Expect roughly 36 s to load and ~1 s per A* query.
 
 Note that `mas_scaling_sweep_v2.py` deliberately benchmarks against a synthetic 1000×1000 lattice with
 a Manhattan heuristic, not the OSM graph. The lattice gives a controllable node count for the scaling
@@ -87,7 +95,7 @@ sweep; per-route cost is comparable (821 ms synthetic, 1,019 ms real), so the sp
   as future work, not claimed as built.
 - **The console does not re-run pathfinding in the browser.** It renders chosen corridors and fleet
   state as an operator schematic. District shapes are schematic, not cadastral.
-- **The prediction → dispatch loop is open.** See RO1 above.
+- **The prediction → dispatch loop is open.** See the prediction result above.
 - **The agents are reactive, not pro-active,** in the Wooldridge and Jennings (1995) sense. This is a
   design decision for a human-commanded system, and it is argued as such rather than glossed over.
 - **No retry or packet-loss handling exists.** Latency and staleness are modelled; message loss in a
@@ -97,11 +105,11 @@ sweep; per-route cost is comparable (821 ms synthetic, 1,019 ms real), so the sp
 
 The system is specified across a graduated ladder, and the console demonstrates the first transition:
 
-- **L0 Advisory** — the orchestrator proposes, a human commander approves every assignment. Default.
-- **L1 Delegated** — on loss of the commander link, the orchestrator acts inside a pre-authorised
+- **L0 Advisory.** The orchestrator proposes, a human commander approves every assignment. Default.
+- **L1 Delegated.** On loss of the commander link, the orchestrator acts inside a pre-authorised
   envelope (40% of fleet) and logs every action to an append-only, actor-tagged audit trail.
-- **L2 Partitioned** — a district orchestrator assumes local authority when the link to state HQ is cut.
-- **L3 Fail-safe** — degraded deterministic behaviour with no discretionary allocation.
+- **L2 Partitioned.** A district orchestrator assumes local authority when the link to state HQ is cut.
+- **L3 Fail-safe.** Degraded deterministic behaviour with no discretionary allocation.
 
 ## Data and attribution
 
