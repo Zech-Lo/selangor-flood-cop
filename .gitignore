@@ -1,0 +1,16 @@
+# derived road graph — rebuild with agents/build_selangor_graph.py
+*.pkl
+# source extracts
+*.gpkg
+*.gpkg.zip
+# python
+__pycache__/
+*.pyc
+.venv/
+venv/
+# experiment output
+*.csv
+*.png
+!docs/*.png
+# os
+.DS_Store
