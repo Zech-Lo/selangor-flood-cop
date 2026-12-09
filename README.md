@@ -43,7 +43,7 @@ agents/
   build_selangor_graph.py   reproducible road-graph builder (GeoPackage → networkx)
   mas_scaling_sweep_v2.py   latency benchmark: parallel MAS vs sequential monolith
   ro2_coherence_v3.py       coherence experiment: phantom dispatches and priority inversions
-  demo.py                   short scripted scenario for presentation
+  demo.py                   risk + resource agents on real district data, with a self-test
 index.html                  the Common Operational Picture console (self-contained)
 ```
 
