@@ -1,8 +1,8 @@
 # A Multi-Agent AI System for Flood Disaster Response in Selangor
 
-**[▶ Open the live operator console](https://zech-lo.github.io/selangor-flood-cop/)** (runs in the browser, no install)
+**[▶ Open the live operator console](https://zech-lo.github.io/selangor-flood-cop/)** (It runs in the browser. You do not have to install it.)
 
-[![The operator console during a rainfall surge: district map with boats in transit, severity-ranked triage list and audit trail](docs/console.png)](https://zech-lo.github.io/selangor-flood-cop/)
+[![The operator console during a rainfall surge. It shows a district map with boats that move, a triage list in order of severity, and an audit trail.](docs/console.png)](https://zech-lo.github.io/selangor-flood-cop/)
 
 MSc Applied Computing capstone (AI and Data Science dual specialisation), Taylor's University,
 Malaysia. Zechariah Lo Jie, 2026.
@@ -11,115 +11,137 @@ Malaysia. Zechariah Lo Jie, 2026.
 
 ## The question
 
-Flood response in Selangor is coordinated across agencies that must act concurrently on a picture of
-the ground that is always slightly stale. Agents acting independently on stale state will dispatch
-units that no longer exist and serve a low-priority zone ahead of a high-priority one. The engineering
-question this project answers is narrow and measurable: if a single orchestrator holds the
-authoritative state and arbitrates every dispatch, what does that buy in coherence and in latency,
-and what does it cost?
+In Selangor, many agencies work together during a flood.
+Each agency must act at the same time as the others.
+Each agency also uses data about the flood area that is always a little old.
+
+When agents act separately on old data, they make two types of error:
+
+- They send units that are not available.
+- They serve a low-priority zone before a high-priority zone.
+
+This project asks one question that you can measure.
+One orchestrator keeps the only correct copy of the data, and it controls each dispatch.
+What does this give in coherence and in latency, and what does it cost?
 
 ## Headline results
 
 | | Result | What it means |
 |---|---|---|
-| **Latency** | **6.32×** speed-up at 300 concurrent zones (3.07× at 50) | Under a 60 s replanning deadline the sequential baseline saturates near 70 zones; the orchestrated system sustains 300. The advantage appears only beyond a crossover of ~8 zones. |
-| **Coherence** | **0** phantom dispatches, **0** priority inversions | Under every latency and contention condition tested, against ~19 phantom dispatches for independent agents and up to 7 inversions for the sequential baseline. |
-| **Equity** | **3.8×** worst-to-median district wait | Arbitration does not equalise waiting under an oversubscribed fleet. It makes the inequality visible rather than silent. |
-| **Prediction** | **Negative result** | District-level reanalysis data cannot localise flooding in Selangor. Daily rainfall correlates at 0.664 between districts and 0.708 between towns, because the grid is coarser than the phenomenon. |
+| **Latency** | **6.32×** faster at 300 zones at the same time (3.07× at 50 zones) | The replan limit is 60 s. With this limit, the sequential baseline stops at approximately 70 zones. The orchestrated system continues to 300 zones. The orchestrated system is faster only above approximately 8 zones. |
+| **Coherence** | **0** phantom dispatches, **0** priority inversions | This result is true for all the latency and contention conditions in the test. Independent agents made approximately 19 phantom dispatches. The sequential baseline made a maximum of 7 inversions. |
+| **Equity** | **3.8×** worst-to-median district wait | When there are not sufficient boats, the orchestrator does not make the wait times equal. But it shows the difference clearly. |
+| **Prediction** | **Negative result** | District-level reanalysis data cannot find the flood location in Selangor. Daily rainfall has a correlation of 0.664 between districts and 0.708 between towns. The data grid is larger than the flood events. |
 
-The negative prediction finding is the reason the prediction layer is specified but not wired into dispatch:
-hazard is held at a uniform prior rather than driven by a model that cannot discriminate.
+Because of the negative prediction result, the prediction layer does not control dispatch.
+The design of the layer is complete, but the code does not connect it to dispatch.
+The hazard value stays at a uniform prior. A model that cannot see the difference between zones does not set it.
 
 ## Layout
 
 ```
 agents/
-  main.py                   end-to-end runner: risk → routing → allocation → commit
-  orchestrator.py           sole-writer arbitration, equity floor, commit protocol
+  main.py                   full pipeline: risk → routing → allocation → commit
+  orchestrator.py           one writer controls all dispatch, equity floor, commit protocol
   risk_agent.py             UNDRR composite (hazard × exposure × vulnerability), 3 ethical weightings
-  routing_agent.py          A* over the real Selangor OSM graph, haversine heuristic
-  resource_agent.py         min-cost transportation allocation under fleet constraint
+  routing_agent.py          A* on the real Selangor OSM graph, haversine heuristic
+  resource_agent.py         min-cost transportation allocation with a fleet limit
   district_data.py          the nine districts, terrain and population baselines
-  build_selangor_graph.py   reproducible road-graph builder (GeoPackage → networkx)
-  mas_scaling_sweep_v2.py   latency benchmark: parallel MAS vs sequential monolith
+  build_selangor_graph.py   makes the road graph again (GeoPackage → networkx)
+  mas_scaling_sweep_v2.py   latency benchmark: parallel MAS compared with sequential monolith
   ro2_coherence_v3.py       coherence experiment: phantom dispatches and priority inversions
   demo.py                   risk + resource agents on real district data, with a self-test
-index.html                  the Common Operational Picture console (self-contained)
+index.html                  the Common Operational Picture console (one file, no server)
 ```
 
-## Running it
+## How to run the code
 
-Needs Python 3.10 or newer (tested on 3.13). Install the dependencies from `requirements.txt`,
-ideally inside a virtual environment:
+You must have Python 3.10 or newer. The tests used Python 3.13.
+Use a virtual environment if possible.
+Install the dependencies from `requirements.txt`.
 
 ```bash
 python -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
 cd agents
-python main.py                                  # full pipeline, synthetic straight-line routes
-python main.py --profile prioritarian           # switch the ethical weighting
-python main.py --fleet 6                        # oversubscribe the fleet, watch the equity floor bind
-python main.py --demand Petaling=900,Klang=600   # custom scenario: people needing rescue per district
-python main.py --real-routes                    # A* over the real OSM graph (needs the graph, below)
+python main.py                                  # full pipeline, straight-line routes
+python main.py --profile prioritarian           # use a different ethical weighting
+python main.py --fleet 6                        # use fewer boats, see the equity floor
+python main.py --demand Petaling=900,Klang=600   # your scenario: people to rescue in each district
+python main.py --real-routes                    # A* on the real OSM graph (you must build the graph first, see below)
 ```
 
-Reproducing the experiments:
+To do the experiments again, use these commands:
 
 ```bash
 python mas_scaling_sweep_v2.py                  # latency: writes the scaling curve
-python ro2_coherence_v3.py                      # coherence: writes results as CSV
+python ro2_coherence_v3.py                      # coherence: writes the results as CSV
 ```
 
 ### The road graph
 
-`selangor_graph.pkl` is not in this repository: it is 72 MB on disk and 769 MB resident, and it is
-derived data. Rebuild it:
+The file `selangor_graph.pkl` is not in this repository.
+It is 72 MB on disk and it uses 769 MB of memory.
+You can make it again from the source data.
+To build the graph, do these steps:
 
 1. Download the Malaysia roads extract (GeoPackage) from the
    [Humanitarian OpenStreetMap Team](https://data.humdata.org/dataset/hotosm_mys_roads).
-2. Unzip it, then `python build_selangor_graph.py path/to/roads.gpkg`
+2. Unzip the file.
+3. Run `python build_selangor_graph.py path/to/roads.gpkg`.
 
-The builder filters to drivable classes, clips to Selangor, builds a weighted networkx graph and keeps
-the largest connected component: 1,039,685 nodes. Expect roughly 36 s to load and ~1 s per A* query.
+The builder keeps only the roads that cars can use, and only the roads in Selangor.
+It makes a weighted networkx graph.
+It keeps the largest connected component, which has 1,039,685 nodes.
+The graph loads in approximately 36 s.
+Each A* query takes approximately 1 s.
 
-Note that `mas_scaling_sweep_v2.py` deliberately benchmarks against a synthetic 1000×1000 lattice with
-a Manhattan heuristic, not the OSM graph. The lattice gives a controllable node count for the scaling
-sweep; per-route cost is comparable (821 ms synthetic, 1,019 ms real), so the speed-up ratios transfer.
+The benchmark `mas_scaling_sweep_v2.py` does not use the OSM graph.
+It uses a synthetic 1000×1000 grid with a Manhattan heuristic.
+With the grid, the benchmark can set the number of nodes for each test.
+The time for one route is almost the same on the two graphs (821 ms synthetic, 1,019 ms real).
+Thus, the speed-up results are also correct for the real graph.
 
 ## Scope and limitations
 
-- **The console simulates the orchestrator; it does not call it.** `index.html` is a faithful
-  implementation of the arbitration rules, the autonomy ladder and the Little's-Law wait accounting,
-  but it is JavaScript and does not invoke the Python agents over a wire. Closing that seam is named
-  as future work, not claimed as built.
-- **The console does not re-run pathfinding in the browser.** It renders chosen corridors and fleet
-  state as an operator schematic. District shapes are schematic, not cadastral.
-- **The prediction → dispatch loop is open.** See the prediction result above.
-- **The agents are reactive, not pro-active,** in the Wooldridge and Jennings (1995) sense. This is a
-  design decision for a human-commanded system, and it is argued as such rather than glossed over.
-- **No retry or packet-loss handling exists.** Latency and staleness are modelled; message loss in a
-  flood-degraded network is not.
+- **The console does not call the orchestrator. It is a simulation of the orchestrator.**
+  `index.html` uses the same rules as the orchestrator for arbitration, autonomy levels and wait times.
+  The wait times use Little's Law.
+  But `index.html` is JavaScript, and it does not send data to the Python agents.
+  A connection between the two is future work. It is not part of this project.
+- **The console does not calculate routes in the browser.**
+  It shows the selected routes and the boat positions as a simple diagram.
+  The district shapes are approximate. They are not the official boundaries.
+- **The prediction result does not go into dispatch.** Refer to the prediction result above.
+- **The agents are reactive. They are not proactive** (Wooldridge and Jennings, 1995).
+  This is a design decision, because a human commander controls the system.
+  The report gives the reasons for this decision.
+- **The code does not send a message again when the network loses it.**
+  The model includes latency and old data.
+  It does not include messages that a damaged network loses during a flood.
 
 ## Autonomy
 
-The system is specified across a graduated ladder, and the console demonstrates the first transition:
+The system has four levels of autonomy.
+The console shows the change from L0 to L1.
 
-- **L0 Advisory.** The orchestrator proposes, a human commander approves every assignment. Default.
-- **L1 Delegated.** On loss of the commander link, the orchestrator acts inside a pre-authorised
-  envelope (40% of fleet) and logs every action to an append-only, actor-tagged audit trail.
-- **L2 Partitioned.** A district orchestrator assumes local authority when the link to state HQ is cut.
-- **L3 Fail-safe.** Degraded deterministic behaviour with no discretionary allocation.
+- **L0 Advisory.** The orchestrator proposes each assignment. A human commander approves each assignment. This is the default level.
+- **L1 Delegated.** The commander link can stop. If this occurs, the orchestrator acts in a pre-approved limit (40% of the boats). It records each action in an audit trail. You cannot change or delete the records. Each record shows who did the action.
+- **L2 Partitioned.** The link to the state HQ can stop. If this occurs, a district orchestrator controls its district.
+- **L3 Fail-safe.** The system uses only fixed rules. It does not decide where to send units.
 
 ## Data and attribution
 
-Road network derived from OpenStreetMap via the Humanitarian OpenStreetMap Team. Map data
+The road network comes from OpenStreetMap, through the Humanitarian OpenStreetMap Team. Map data
 © OpenStreetMap contributors, available under the
 [Open Database License](https://opendatacommons.org/licenses/odbl/).
-Meteorological inputs from ERA5-Land reanalysis via the Open-Meteo API. Population baselines from the
-Department of Statistics Malaysia. Terrain derivatives (HAND) computed from MERIT Hydro and
-Copernicus GLO-30; land cover from ESA WorldCover.
+The weather data comes from ERA5-Land reanalysis, through the Open-Meteo API.
+The population baselines come from the Department of Statistics Malaysia.
+The terrain values (HAND) come from MERIT Hydro and Copernicus GLO-30.
+The land cover data comes from ESA WorldCover.
 
 ## Licence
 
-Code released under the MIT Licence. The written report is academic coursework and is not included here.
+The code is available under the MIT Licence.
+The written report is academic coursework. It is not in this repository.
