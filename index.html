@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Multi-Agent Flood Response, Selangor · Common Operational Picture</title>
-<meta name="description" content="An orchestrator-driven multi-agent system for flood disaster response in Selangor, Malaysia. Live operator console. MSc Applied Computing capstone by Zechariah Lo Jie.">
+<meta name="description" content="A multi-agent system with an orchestrator for flood disaster response in Selangor, Malaysia. It includes a live operator console. MSc Applied Computing capstone by Zechariah Lo Jie.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -105,11 +105,11 @@
     <div class="eyebrow">MSc Applied Computing capstone · Taylor's University, Malaysia</div>
     <h1>A Multi-Agent AI System for Flood Disaster Response in Selangor</h1>
     <p class="byline"><span class="nm">Zechariah Lo Jie</span> · AI and Data Science dual specialisation · 2026</p>
-    <p class="lede">Selangor's flood response is coordinated across agencies that must act at the same
-      time on a picture of the ground that is always slightly out of date. This project asks a narrow
-      engineering question: if a single orchestrator holds the authoritative state and arbitrates every
-      dispatch, what does that buy in coherence and in latency, and what does it cost? The console
-      below is the operator-facing half of that system, running live.</p>
+    <p class="lede">In Selangor, many agencies work together during a flood. They must act at the same
+      time, and their data about the flood area is always a little old. This project asks one question
+      that you can measure. One orchestrator keeps the only correct copy of the data, and it controls
+      each dispatch. What does this give in coherence and in latency, and what does it cost? The console
+      below is the operator part of the system. It runs live in this page.</p>
   </div>
 </header>
 
@@ -120,29 +120,29 @@
       <div class="tile">
         <span class="ro">LATENCY</span>
         <div class="big" style="color:var(--good)">6.32×</div>
-        <div class="lab">Speed-up over a sequential monolith at 300 concurrent zones (3.07× at 50).
-          Under a 60-second replanning deadline the baseline saturates near 70 zones; the orchestrated
-          system sustains 300.</div>
+        <div class="lab">Faster than a sequential monolith at 300 zones at the same time (3.07× at 50).
+          The replan limit is 60 seconds. With this limit, the baseline stops at approximately 70 zones.
+          The orchestrated system continues to 300 zones.</div>
       </div>
       <div class="tile">
         <span class="ro">COHERENCE</span>
         <div class="big" style="color:var(--good)">0 <span class="unit">conflicts</span></div>
-        <div class="lab">No phantom dispatches and no priority inversions, under every latency and
-          contention condition tested. Independent agents made roughly 19 phantom dispatches, and the
-          sequential baseline made up to 7 inversions.</div>
+        <div class="lab">No phantom dispatches and no priority inversions in all the latency and
+          contention tests. Independent agents made approximately 19 phantom dispatches. The
+          sequential baseline made a maximum of 7 inversions.</div>
       </div>
       <div class="tile">
         <span class="ro">EQUITY</span>
         <div class="big" style="color:var(--warn)">3.8×</div>
-        <div class="lab">Worst-to-median district wait under an oversubscribed fleet. Arbitration does not
-          make waiting equal; it makes the inequality visible instead of silent.</div>
+        <div class="lab">Worst-to-median district wait, when there are not sufficient boats. The
+          orchestrator does not make the wait times equal. But it shows the difference clearly.</div>
       </div>
       <div class="tile">
         <span class="ro">PREDICTION</span>
         <div class="big" style="color:var(--critical)">Negative</div>
-        <div class="lab">District-level reanalysis data cannot localise flooding in Selangor. Daily rainfall
-          correlates at 0.664 between districts and 0.708 between towns, because the grid is coarser than
-          the phenomenon. Reported, not buried.</div>
+        <div class="lab">District-level reanalysis data cannot find the flood location in Selangor.
+          Daily rainfall has a correlation of 0.664 between districts and 0.708 between towns. The data
+          grid is larger than the flood events.</div>
       </div>
     </div>
   </div>
@@ -150,22 +150,24 @@
 
 <section>
   <div class="wrap">
-    <h2>Driving the console</h2>
+    <h2>How to use the console</h2>
     <ul class="drive">
-      <li><span class="k">starts at L0</span><span>Advisory autonomy. Nothing dispatches without a
-        commander's click, which is the regulatory default rather than a limitation.</span></li>
-      <li><span class="k">Commander reachable</span><span>Severs the link. The system falls back to acting
-        inside a pre-authorised 40% envelope and logs every action to the append-only audit trail.
-        This is the L0 to L1 transition, live.</span></li>
-      <li><span class="k">Close road</span><span>Forces a replan against the 60-second coherence deadline
-        and starts the staleness counter.</span></li>
-      <li><span class="k">Surge</span><span>Spikes inflow so backlogs diverge and the equity alert fires.
-        Inflow exceeds what 24 boats can clear, which is the point: someone has to choose whose
-        backlog burns down first.</span></li>
-      <li><span class="k">Weighting</span><span>Utilitarian, prioritarian and egalitarian re-rank triage
-        live. Petaling stays at the apex under all three; the middle of the queue reorders substantially.</span></li>
-      <li><span class="k">Avg wait</span><span>Little's Law in time-integral form: accumulated
-        person-seconds divided by people delivered, not a sampled average.</span></li>
+      <li><span class="k">Start: L0</span><span>Advisory autonomy. The system sends no boat until a
+        commander approves it. This is the default level in the regulations.</span></li>
+      <li><span class="k">Commander reachable</span><span>Click to stop the commander link. The system
+        then acts in a pre-approved limit (40% of the boats). It records each action in the audit
+        trail. This shows the change from L0 to L1.</span></li>
+      <li><span class="k">Close road</span><span>Click to close a road. The system must make a new plan
+        in 60 seconds. A counter shows how old the data is.</span></li>
+      <li><span class="k">Surge</span><span>Click to add more people who need rescue. The backlogs
+        become different sizes, and the equity alert starts. The 24 boats cannot clear all the
+        people. Thus, a person must decide which backlog to clear first.</span></li>
+      <li><span class="k">Weighting</span><span>Select utilitarian, prioritarian or egalitarian. The
+        triage list changes its order immediately. Petaling stays at the top with all three. The
+        middle of the list changes much.</span></li>
+      <li><span class="k">Avg wait</span><span>This value uses Little's Law over time. It is the total
+        person-seconds of wait, divided by the number of people that boats delivered. It is not an
+        average of samples.</span></li>
     </ul>
   </div>
 </section>
@@ -174,19 +176,19 @@
   <div class="wrap">
     <h2>Research objectives</h2>
     <div class="objectives">
-      <div class="obj"><span class="tag">Prediction</span><p>Evaluate the extent to which an ensemble machine
-        learning model can predict highly localised flood events from macro-level meteorological API data
-        and NLP-synthesised target labels.<span class="verdict">Established: the answer is negative</span></p></div>
-      <div class="obj"><span class="tag">Coherence</span><p>Engineer an orchestrator-driven multi-agent
-        architecture that synchronises a dynamic global disaster state, and quantify the coherence it
-        provides by measuring conflicting assignments, stale-state dispatches and resource
-        over-allocation against an unorchestrated control.<span class="verdict">Achieved</span></p></div>
-      <div class="obj"><span class="tag">Latency</span><p>Compare the computational processing latency of the
-        parallel MAS framework against a traditional sequential monolithic baseline during a simulated
-        high-risk event.<span class="verdict">Achieved</span></p></div>
-      <div class="obj"><span class="tag">Equity</span><p>Measure the distribution of predictive performance
-        across districts and the sensitivity of triage ordering to the configuration of the risk-weighting
-        function.<span class="verdict">Measured, not resolved</span></p></div>
+      <div class="obj"><span class="tag">Prediction</span><p>Find how well an ensemble machine learning
+        model can predict local flood events. The model uses large-area weather data from an API and
+        target labels that NLP made.<span class="verdict">Result: the answer is negative</span></p></div>
+      <div class="obj"><span class="tag">Coherence</span><p>Build a multi-agent architecture with an
+        orchestrator that keeps one shared disaster state. Measure the coherence that it gives.
+        Count the conflicting assignments, the dispatches on old data and the over-allocated units.
+        Compare them with a control that has no orchestrator.<span class="verdict">Achieved</span></p></div>
+      <div class="obj"><span class="tag">Latency</span><p>Compare the processing latency of the
+        parallel MAS framework with a sequential monolithic baseline. Use a simulated high-risk
+        event.<span class="verdict">Achieved</span></p></div>
+      <div class="obj"><span class="tag">Equity</span><p>Measure how prediction performance changes
+        between districts. Measure how the triage order changes when the risk weighting
+        changes.<span class="verdict">Measured, not solved</span></p></div>
     </div>
   </div>
 </section>
@@ -196,17 +198,17 @@
     <h2>What this console is, and is not</h2>
     <div class="scope">
       <div class="h">Scope</div>
-      <p>The routing engine is Python and searches the full Selangor road network derived from
-        OpenStreetMap (1,039,685 nodes) with A* under a haversine heuristic. This console renders the
-        result of that search as an operator schematic. It does not re-run pathfinding in the browser,
-        and the district shapes are schematic rather than cadastral boundaries.</p>
-      <p>The console and the Python agents are separate implementations. The console is a faithful
-        simulation of the orchestrator's decision logic, arbitration rules and autonomy ladder; it does
-        not call the Python agents over a wire. Closing that seam is named as future work in the report
-        rather than claimed as built.</p>
-      <p>The prediction layer is specified but not wired into dispatch. Hazard is held at a uniform
-        prior, because the prediction study established that the available data cannot localise flooding well enough to
-        drive allocation responsibly.</p>
+      <p>The routing agent is Python code. It searches the full Selangor road network from
+        OpenStreetMap (1,039,685 nodes) with A* and a haversine heuristic. This console shows the
+        result of that search as a simple diagram. It does not calculate routes in the browser. The
+        district shapes are approximate. They are not the official boundaries.</p>
+      <p>The console and the Python agents are two different programs. The console uses the same
+        rules as the orchestrator for decisions, arbitration and autonomy levels. But it does not
+        send data to the Python agents. The report gives a connection between the two as future work.
+        It is not part of this project.</p>
+      <p>The design of the prediction layer is complete, but the code does not connect it to
+        dispatch. The hazard value stays at a uniform prior. The prediction study showed that the
+        data cannot find the flood location with sufficient accuracy to control dispatch.</p>
     </div>
   </div>
 </section>
@@ -214,8 +216,8 @@
 <section>
   <div class="wrap">
     <h2>Code and write-up</h2>
-    <p>The agents, the orchestrator, the scaling benchmark and the coherence experiment are all in the
-      repository, along with a reproducible builder for the road graph.</p>
+    <p>The repository contains the agents, the orchestrator, the scaling benchmark and the coherence
+      experiment. It also contains a script that builds the road graph again.</p>
     <div class="links">
       <a class="lk" href="https://github.com/Zech-Lo/selangor-flood-cop">Source on GitHub →</a>
     </div>
@@ -226,12 +228,13 @@
   <div class="wrap">
     <h2>Common Operational Picture · live simulation</h2>
     <div class="narrow-note">
-      <div class="h">Snapshot · live version on a wider screen</div>
+      <div class="h">Snapshot · use a wider screen for the live version</div>
       <a class="shot" href="docs/console.png"><img src="docs/console.png" width="1600" height="1143"
-        alt="The operator console during a rainfall surge: a map of Selangor districts with boats in transit, a triage list ranked by severity, and an audit trail of commander and system actions."></a>
-      <p>This is the console mid-surge, with boats in transit and the triage list re-ranking. It is a
-        dense operator display built for a command centre. Open this page on a laptop or desktop, or
-        turn a tablet sideways, to run the live simulation. Tap the image to see it full size.</p>
+        alt="The operator console during a rainfall surge. It shows a map of the Selangor districts with boats that move, a triage list in order of severity, and an audit trail of commander and system actions."></a>
+      <p>This picture shows the console during a surge. The boats move and the triage list changes
+        its order. The console is a large operator display for a command centre. To use the live
+        simulation, open this page on a laptop or desktop. You can also turn a tablet on its side.
+        Tap the picture to see it at full size.</p>
     </div>
     <div class="console-frame"><div id="console-root"></div></div>
   </div>
@@ -239,13 +242,13 @@
 
 <footer>
   <div class="wrap">
-    Road network derived from OpenStreetMap via the Humanitarian OpenStreetMap Team.
+    The road network comes from OpenStreetMap, through the Humanitarian OpenStreetMap Team.
     Map data © OpenStreetMap contributors, available under the
     <a href="https://opendatacommons.org/licenses/odbl/">Open Database License</a>.
-    Meteorological inputs from ERA5-Land reanalysis via the Open-Meteo API.
-    Population baselines from the Department of Statistics Malaysia.
+    The weather data comes from ERA5-Land reanalysis, through the Open-Meteo API.
+    The population baselines come from the Department of Statistics Malaysia.
     <br>
-    Simulation figures on this page are reproducible from the scripts in the repository.
+    You can make the simulation values on this page again with the scripts in the repository.
   </div>
 </footer>
 
